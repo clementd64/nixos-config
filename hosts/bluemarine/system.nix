@@ -1,49 +1,61 @@
 { lib, pkgs, ... }:
 {
+  imports = [
+    ./apps/codex.nix
+    ./apps/miniflux.nix
+    ./apps/ntfy.nix
+    ./apps/pocket-id.nix
+    ./apps/matrix-rtc.nix
+    ./apps/synapse.nix
+  ];
+
   systemd.network = {
     enable = true;
     networks."40-host0" = {
       matchConfig.Name = "host0";
-      networkConfig.Address = [ "${pkgs.net.ip.bluemarine}/128" ];
+      networkConfig.Address = [ "62.3.50.47/32" "${pkgs.net.ip.bluemarine}/128" ];
       routes = [
+        { Gateway = "194.28.98.82"; GatewayOnLink = true; }
         { Gateway = pkgs.net.genLinkLocal "zoness"; }
       ];
     };
   };
 
-  clement.credentials.postgresql = {
-    file = ./secrets.json;
-    service = "postgresql";
-    secrets = {
-      "ca".extract = ''["postgresql"]["ca"]'';
-      "cert".extract = ''["postgresql"]["cert"]'';
-      "key".extract = ''["postgresql"]["key"]'';
+  clement.traefik = {
+    enable = true;
+    config = {
+      entryPoints = {
+        https = {
+          address = ":443";
+          http.tls.certResolver = "letsencrypt";
+        };
+      };
+
+      certificatesResolvers.letsencrypt.acme = {
+        email = "clement@dubreuil.dev";
+        storage = "/var/lib/traefik/acme.json";
+        profile = "shortlived";
+        certificatesDuration = 160;
+        keyType = "EC256";
+        tlsChallenge = {};
+      };
+
+      log.level = "INFO";
     };
   };
+
+  networking.firewall.allowedTCPPorts = [ 443 ];
 
   services.postgresql = {
     enable = true;
-    enableTCPIP = true;
     package = pkgs.postgresql_18;
     authentication = lib.mkOverride 10 ''
-      #type    database  DBuser    address                    auth-method
-      local    all       postgres                             peer
-      hostssl  sameuser  all       ${pkgs.net.ip.falco}/128   cert
-      hostssl  sameuser  all       ${pkgs.net.ip.pepper}/128  cert
+      #type  database  DBuser    address  auth-method
+      local  all       postgres           peer
+      local  sameuser  all                peer
     '';
-    settings = {
-      ssl = true;
-      ssl_ca_file = "/run/credentials/postgresql.service/ca";
-      ssl_cert_file = "/run/credentials/postgresql.service/cert";
-      ssl_key_file = "/run/credentials/postgresql.service/key";
-      ssl_min_protocol_version = "TLSv1.3";
-    };
+    settings.listen_addresses = lib.mkOverride 10 "";
   };
-
-  clement.firewall.src."tcp:5432" = [
-    "${pkgs.net.ip.falco}/128"
-    "${pkgs.net.ip.pepper}/128"
-  ];
 
   clement.restic = {
     secrets = {

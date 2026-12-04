@@ -2,8 +2,6 @@
 rec {
   ip = {
     bluemarine = genIPv6Addr "2a0c:b641:2b2::" "bluemarine";
-    falco = genIPv6Addr "2a0c:b641:2b2::" "falco";
-    pepper = genIPv6Addr "2a0c:b641:2b2::" "pepper";
     zoness = genIPv6Addr "2a0c:b641:2b2::" "zoness";
   };
 

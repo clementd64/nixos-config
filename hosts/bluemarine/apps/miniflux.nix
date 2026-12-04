@@ -4,9 +4,6 @@
     file = ../secrets.json;
     service = "miniflux";
     secrets = {
-      "postgresql-tls-ca.pem".extract = ''["miniflux"]["postgresql"]["ca"]'';
-      "postgresql-tls-cert.pem".extract = ''["miniflux"]["postgresql"]["cert"]'';
-      "postgresql-tls-key.pem".extract = ''["miniflux"]["postgresql"]["key"]'';
       "oauth2-client-id".extract = ''["miniflux"]["oauth2_client_id"]'';
       "oauth2-client-secret".extract = ''["miniflux"]["oauth2_client_secret"]'';
     };
@@ -14,7 +11,8 @@
 
   systemd.services.miniflux = {
     description = "Miniflux service";
-    after = [ "network.target" ];
+    after = [ "network.target" "postgresql.service" ];
+    wants = [ "postgresql.service" ];
     wantedBy = [ "multi-user.target" ];
     protect = {
       enable = true;
@@ -29,14 +27,14 @@
       RestartSec = 5;
     };
     environment = {
-      DATABASE_URL = "host=db.as212625.net user=miniflux dbname=miniflux sslmode=verify-full sslcert=%d/postgresql-tls-cert.pem sslkey=%d/postgresql-tls-key.pem sslrootcert=%d/postgresql-tls-ca.pem";
-      LISTEN_ADDR = "[${pkgs.net.ip.falco}]:8081";
+      DATABASE_URL = "host=/run/postgresql user=miniflux dbname=miniflux sslmode=disable";
+      LISTEN_ADDR = "[::1]:8081";
       BASE_URL = "https://miniflux.dubreuil.dev/";
       HTTPS = "1";
-      TRUSTED_REVERSE_PROXY_NETWORKS = "${pkgs.net.ip.zoness}/128";
+      TRUSTED_REVERSE_PROXY_NETWORKS = "::1/128";
       RUN_MIGRATIONS = "1";
       METRICS_COLLECTOR = "1";
-      METRICS_ALLOWED_NETWORKS = "${pkgs.net.ip.zoness}/128";
+      METRICS_ALLOWED_NETWORKS = "::1/128";
 
       OAUTH2_PROVIDER = "oidc";
       OAUTH2_CLIENT_ID_FILE = "%d/oauth2-client-id";
@@ -49,5 +47,13 @@
     };
   };
 
-  clement.firewall.src."tcp:8081" = ["${pkgs.net.ip.zoness}/128"];
+  clement.traefik.dynamic.http = {
+    routers.miniflux = {
+      rule = "Host(`miniflux.dubreuil.dev`) && !Path(`/metrics`)";
+      service = "miniflux";
+    };
+    services.miniflux.loadBalancer.servers = [{
+      url = "http://[::1]:8081";
+    }];
+  };
 }

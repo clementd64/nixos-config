@@ -28,7 +28,7 @@ let
     }];
     listeners = [{
       port = 8008;
-      bind_addresses = [ pkgs.net.ip.pepper ];
+      bind_addresses = [ "::1" ];
       type = "http";
       tls = false;
       x_forwarded = true;
@@ -45,13 +45,9 @@ let
     database = {
       name = "psycopg2";
       args = {
-        host = "db.as212625.net";
+        host = "/run/postgresql";
         user = "synapse";
         dbname = "synapse";
-        sslmode = "verify-full";
-        sslcert = "/run/credentials/synapse.service/postgresql-tls-cert.pem";
-        sslkey = "/run/credentials/synapse.service/postgresql-tls-key.pem";
-        sslrootcert = "/run/credentials/synapse.service/postgresql-tls-ca.pem";
         cp_min = 5;
         cp_max = 10;
       };
@@ -86,9 +82,6 @@ in
     file = ../secrets.json;
     service = "synapse";
     secrets = {
-      "postgresql-tls-ca.pem".extract = ''["synapse"]["postgresql"]["ca"]'';
-      "postgresql-tls-cert.pem".extract = ''["synapse"]["postgresql"]["cert"]'';
-      "postgresql-tls-key.pem".extract = ''["synapse"]["postgresql"]["key"]'';
       "signing-key".extract = ''["synapse"]["signing-key"]'';
       "miniflux" = {
         extract = ''["synapse"]["miniflux"]'';
@@ -103,8 +96,8 @@ in
 
   systemd.services.synapse = {
     description = "Synapse Matrix server";
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "postgresql.service" "pocket-id.service" "traefik.service" ];
+    wants = [ "network-online.target" "postgresql.service" "pocket-id.service" "traefik.service" ];
     wantedBy = [ "multi-user.target" ];
     protect.enable = true;
     serviceConfig = {
@@ -123,5 +116,22 @@ in
     "e /var/cache/private/synapse/media - - - 7d -"
   ];
 
-  clement.firewall.src."tcp:8008" = ["${pkgs.net.ip.zoness}/128"];
+  clement.traefik.dynamic.http = {
+    routers.matrix-delegation = {
+      rule = "Host(`dubreuil.dev`) && Path(`/.well-known/matrix/client`)";
+      service = "synapse";
+    };
+    routers.matrix-server-delegation = {
+      rule = "(Host(`dubreuil.dev`) || Host(`matrix.dubreuil.dev`)) && Path(`/.well-known/matrix/server`)";
+      priority = 1000;
+      middlewares = [ "matrix-server-delegation" ];
+      service = "synapse";
+    };
+    middlewares.matrix-server-delegation.replacePath.path = "/_synapse/server-delegation";
+    routers.synapse = {
+      rule = "Host(`matrix.dubreuil.dev`) && (PathPrefix(`/_matrix/`) || PathPrefix(`/_synapse/client/`) || PathPrefix(`/.well-known/matrix/`))";
+      service = "synapse";
+    };
+    services.synapse.loadBalancer.servers = [{ url = "http://[::1]:8008"; }];
+  };
 }

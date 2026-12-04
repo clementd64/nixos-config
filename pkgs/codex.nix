@@ -6,8 +6,8 @@ buildGo127Module (finalAttrs: {
   src = fetchFromGitHub {
     owner = "clementd64";
     repo = "codex";
-    rev = "405fec8cdbc4bf9508f8ca6fff9fb9d442783460";
-    hash = "sha256-OXwwSnyv/dctsop+Veryvhxe2ddTADlsSADElJsuD4Q=";
+    rev = "06d4146c9f8a20c159ee0e6424b72db15e3c86f7";
+    hash = "sha256-P1PfKcXm45Ycjqi8oetKER/mCRpJkeWhVj8oxhotrKQ=";
   };
 
   vendorHash = "sha256-iIA9LjNtl8Hgk9nZSKpUd5XdFj1/CRpm7Wy71x54LhE=";

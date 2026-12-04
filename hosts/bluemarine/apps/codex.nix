@@ -10,6 +10,11 @@
     };
   };
 
+  clement.sockets.codex = {
+    listen = "[::1]:8082";
+    target = config.systemd.services.codex.environment.LISTEN_ADDR;
+  };
+
   systemd.services = let
     pkg = pkgs.codex.override {
       frontendEnv = {
@@ -23,20 +28,20 @@
       description = "codex service";
       after = [ "network.target" "postgresql.service" ];
       wants = [ "postgresql.service" ];
-      wantedBy = [ "multi-user.target" ];
       protect = {
         enable = true;
         memoryExec = true;
       };
       serviceConfig = {
-        Type = "simple";
+        Type = "notify";
         ExecStart = "${pkg}/bin/codex server";
         Restart = "always";
         RestartSec = 5;
+        RuntimeDirectory = "codex";
       };
       environment = {
         DATABASE_URL = "host=/run/postgresql user=codex dbname=codex sslmode=disable";
-        LISTEN_ADDR = "[::1]:8082";
+        LISTEN_ADDR = "/run/codex/server.sock";
         OIDC_CLIENT_ID = "codex";
         OIDC_DISCOVERY_ENDPOINT = "https://id.dubreuil.dev";
         TMDB_APIKEY_FILE = "%d/tmdb-apikey";
@@ -80,7 +85,7 @@
       service = "codex";
     };
     services.codex.loadBalancer.servers = [{
-      url = "http://[::1]:8082";
+      url = "http://${config.clement.sockets.codex.listen}";
     }];
   };
 }

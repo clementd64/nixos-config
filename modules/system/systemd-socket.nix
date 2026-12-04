@@ -40,6 +40,7 @@ with lib; {
       wantedBy = [ "sockets.target" ];
       socketConfig = {
         ListenStream = value.listen;
+      } // optionalAttrs (hasPrefix "/" value.listen) {
         SocketMode = value.mode;
         SocketUser = value.user;
         SocketGroup = value.group;

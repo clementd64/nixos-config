@@ -41,7 +41,7 @@
     ) (builtins.attrValues config.systemd.network.networks);
   in lib.mkIf (!config.clement.profile.as212625.enable) {
     DNS = if hasIPv4 then
-      "2a0c:b641:2b0::1#dns.as212625.net 62.3.50.46#dns.as212625.net"
+      "2a0c:b641:2b0::53#dns.as212625.net 62.3.50.46#dns.as212625.net"
     else
       "2a0c:b641:2b0::64:0:53#dns64.as212625.net";
     DNSOverTLS = true;

@@ -28,7 +28,7 @@ dns:
 - type: A
   value: 62.3.50.46
 - type: AAAA
-  value: 2a0c:b641:2b0::1
+  value: 2a0c:b641:2b0::53
 dns64:
   type: AAAA
   value: 2a0c:b641:2b0::64:0:53

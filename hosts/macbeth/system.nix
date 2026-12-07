@@ -80,10 +80,13 @@
     ];
   };
 
-  clement.profile.router.bird.config = [
-    ../../modules/profiles/router/servperso.conf
-    ./bird.conf
-  ];
+  clement.profile.router.bird = {
+    config = [
+      ../../modules/profiles/router/servperso.conf
+      ./bird.conf
+    ];
+    defines.PEPPER_IP = pkgs.net.genLinkLocal "pepper";
+  };
   clement.profile.router.bgp.allowedIp = [
     "2a0c:b640:13::ffff" # Servperso
     "2a0c:b641:870::ffff" # PIXINKO
@@ -98,6 +101,7 @@
     "2a0c:2f07:9459::b4" # bgp.tools
     "2a0c:b641:701:0:a5:0:112:1" # AS112 LocIX DUS
     "2001:7f8:f2:e1::112" # AS112 LocIX FRA
+    (pkgs.net.genLinkLocal "pepper")
   ];
   clement.profile.as212625.dns.bind = [
     "194.28.99.42"
@@ -106,7 +110,6 @@
 
   clement.wireguard = {
     home = {
-      addresses = [ "fe80::1/64" ];
       port = 51820;
       presharedKey = ''["wireguard"]["home"]["preshared-key"]'';
       privateKey = ''["wireguard"]["home"]["private-key"]'';

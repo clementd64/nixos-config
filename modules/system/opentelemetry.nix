@@ -23,6 +23,9 @@ in {
     services.opentelemetry-collector = {
       enable = true;
       package = pkgs.opentelemetry-collector-contrib;
+      validateConfigOverrides = [
+        "exporters::otlp_grpc/uptrace::headers::uptrace-dsn=stub"
+      ];
       settings = {
         receivers = {
           otlp.protocols = {

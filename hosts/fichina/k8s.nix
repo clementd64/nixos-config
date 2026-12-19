@@ -62,6 +62,7 @@ in {
     "net.ipv4.conf.default.forwarding" = true;
     "net.ipv6.conf.all.forwarding" = true;
     "net.ipv6.conf.default.forwarding" = true;
+    "net.ipv4.ip_unprivileged_port_start" = 0; # Allow host network privileged port binding for ingress.
   };
 
   systemd.network.config.networkConfig.ManageForeignRoutes = false;

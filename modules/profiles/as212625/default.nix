@@ -75,7 +75,6 @@ in {
           }
           k8s_gateway dubreuil.dev {
             kubeconfig ${corednsKubeconfig}
-            resources Ingress
             mname ns1.as212625.net.
             rname noc.as212625.net.
           }

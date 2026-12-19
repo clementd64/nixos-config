@@ -19,6 +19,11 @@ locals {
       organization = "system:masters"
       allowed_uses = ["client_auth"]
     }
+    external-coredns = {
+      common_name  = "external-coredns"
+      organization = "AS212625"
+      allowed_uses = ["client_auth"]
+    }
     kube-controller-manager = {
       common_name  = "system:kube-controller-manager"
       organization = "system:kube-controller-manager"

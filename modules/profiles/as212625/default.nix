@@ -2,6 +2,13 @@
 
 with lib; let
   cfg = config.clement.profile.as212625;
+  corednsKubeconfig = pkgs.mkKubeconfig {
+    name = "external-coredns";
+    server = "https://fichina.k8s.as212625.net:6443";
+    caFile = config.clement.credentials.coredns-fichina.secrets.ca.credential;
+    certFile = config.clement.credentials.coredns-fichina.secrets.cert.credential;
+    keyFile = config.clement.credentials.coredns-fichina.secrets.key.credential;
+  };
 in {
   options.clement.profile.as212625 = {
     enable = mkEnableOption "profile as212625";
@@ -63,7 +70,15 @@ in {
         }
         dubreuil.dev. {
           bind ${concatStringsSep " " cfg.dns.bind}
-          file ${../../../dns/zones/dubreuil.dev.zone}
+          file ${../../../dns/zones/dubreuil.dev.zone} {
+            fallthrough
+          }
+          k8s_gateway dubreuil.dev {
+            kubeconfig ${corednsKubeconfig}
+            resources Ingress
+            mname ns1.as212625.net.
+            rname noc.as212625.net.
+          }
         }
         _acme-challenge.dns.as212625.net. {
           bind ${concatStringsSep " " cfg.dns.bind}
@@ -74,6 +89,16 @@ in {
           forward . dns112.ovh.net
         }
       '';
+    };
+
+    clement.credentials.coredns-fichina = {
+      file = ./secrets.json;
+      service = "coredns";
+      secrets = {
+        ca.extract = ''["dns"]["fichina"]["ca"]'';
+        cert.extract = ''["dns"]["fichina"]["cert"]'';
+        key.extract = ''["dns"]["fichina"]["key"]'';
+      };
     };
 
     clement.secrets = {

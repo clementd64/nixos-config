@@ -10,6 +10,7 @@
     system/container.nix
     system/credentials.nix
     system/docker.nix
+    system/etcd.nix
     system/firewall.nix
     system/ipset.nix
     system/k3s.nix

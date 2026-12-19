@@ -24,7 +24,26 @@
   fileSystems."/nix" =
     { device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_134101093-part2";
       fsType = "btrfs";
-      options = [ "compress=zstd" "subvol=nix" ];
+      options = [ "compress=zstd" "noatime" "subvol=nix" ];
+      neededForBoot = true;
+    };
+
+  fileSystems."/var/lib/private/etcd" =
+    { device = config.fileSystems."/nix".device;
+      fsType = "btrfs";
+      options = [ "compress=zstd" "noatime" "subvol=etcd" ];
+    };
+
+  fileSystems."/var/lib/containerd" =
+    { device = config.fileSystems."/nix".device;
+      fsType = "btrfs";
+      options = [ "compress=zstd" "noatime" "subvol=containerd" ];
+    };
+
+  fileSystems."/var/lib/kubelet" =
+    { device = config.fileSystems."/nix".device;
+      fsType = "btrfs";
+      options = [ "compress=zstd" "noatime" "subvol=kubelet" ];
     };
 
   swapDevices = [ ];

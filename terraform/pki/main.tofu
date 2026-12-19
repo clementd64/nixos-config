@@ -22,6 +22,10 @@ terraform {
   }
 
   required_providers {
+    random = {
+      source  = "opentofu/random"
+      version = "~> 3.0"
+    }
     tls = {
       source  = "opentofu/tls"
       version = "~> 4.0"
@@ -49,4 +53,75 @@ resource "tls_self_signed_cert" "root" {
     "crl_signing",
     "digital_signature",
   ]
+}
+
+output "hosts" {
+  value = {
+    for host in keys(local.kubernetes_nodes) : host => {
+      etcd = {
+        server = {
+          ca   = tls_locally_signed_cert.etcd_client_server_ca.cert_pem
+          cert = tls_locally_signed_cert.etcd_server[host].cert_pem
+          key  = tls_private_key.etcd_server[host].private_key_pem
+        }
+        peer = {
+          ca   = tls_locally_signed_cert.etcd_peer_ca.cert_pem
+          cert = tls_locally_signed_cert.etcd_peer[host].cert_pem
+          key  = tls_private_key.etcd_peer[host].private_key_pem
+        }
+      }
+      kubernetes = {
+        encryption-config = {
+          apiVersion = "apiserver.config.k8s.io/v1"
+          kind       = "EncryptionConfiguration"
+          resources = [{
+            resources = ["secrets"]
+            providers = [
+              { secretbox = { keys = [{ name = "key1", secret = random_bytes.kubernetes_encryption.base64 }] } },
+              { identity = {} },
+            ]
+          }]
+        }
+        ca = {
+          cert = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          key  = tls_private_key.kubernetes_ca.private_key_pem
+        }
+        kubelet = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kubelet-${host}"].cert_pem
+          key  = tls_private_key.kubernetes["kubelet-${host}"].private_key_pem
+        }
+        kube-api-server = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kube-api-server"].cert_pem
+          key  = tls_private_key.kubernetes["kube-api-server"].private_key_pem
+        }
+        kube-api-server-kubelet-client = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kube-api-server-kubelet-client"].cert_pem
+          key  = tls_private_key.kubernetes["kube-api-server-kubelet-client"].private_key_pem
+        }
+        kube-api-server-etcd-client = {
+          ca   = tls_locally_signed_cert.etcd_client_server_ca.cert_pem
+          cert = tls_locally_signed_cert.etcd_client["kube-apiserver"].cert_pem
+          key  = tls_private_key.etcd_client["kube-apiserver"].private_key_pem
+        }
+        kube-controller-manager = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kube-controller-manager"].cert_pem
+          key  = tls_private_key.kubernetes["kube-controller-manager"].private_key_pem
+        }
+        kube-scheduler = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kube-scheduler"].cert_pem
+          key  = tls_private_key.kubernetes["kube-scheduler"].private_key_pem
+        }
+        service-accounts = {
+          key        = tls_private_key.kubernetes_service_accounts.private_key_pem
+          public_key = tls_private_key.kubernetes_service_accounts.public_key_pem
+        }
+      }
+    }
+  }
+  sensitive = true
 }

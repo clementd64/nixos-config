@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   synapse = pkgs.matrix-synapse.override {
     extras = [ "postgres" "url-preview" "systemd" "oidc" ];
@@ -38,7 +38,7 @@ let
       };
       additional_resources."/_synapse/client/miniflux/webhook" = {
         module = "synapse_miniflux.MinifluxWebhook";
-        config.config_file = "/run/credentials/synapse.service/miniflux";
+        config.config_file = config.clement.credentials.synapse.secrets.miniflux.credential;
       };
       resources = [{ names = [ "client" "federation" ]; compress = false; }];
     }];
@@ -52,7 +52,7 @@ let
         cp_max = 10;
       };
     };
-    signing_key_path = "/run/credentials/synapse.service/signing-key";
+    signing_key_path = config.clement.credentials.synapse.secrets.signing-key.credential;
     enable_local_media_storage = true; # See element-hq/synapse#19413
     media_store_path = "/var/cache/synapse/media";
     url_preview_enabled = true;

@@ -35,6 +35,9 @@ dns64:
 fichina.h:
 - type: AAAA
   value: "2a01:4f9:c015:2455::1"
+fichina.k8s:
+- type: AAAA
+  value: "2a01:4f9:c015:2455::1"
 macbeth.h:
 - type: A
   value: 194.28.99.42

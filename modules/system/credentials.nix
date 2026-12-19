@@ -1,10 +1,11 @@
 { config, lib, pkgs, ... }:
 
 with lib; let
+  secrets = config.clement.secrets;
   cfg = config.clement.credentials;
 in {
   options.clement.credentials = mkOption {
-    type = types.attrsOf (types.submodule ({ name, ... }: {
+    type = types.attrsOf (types.submodule ({ name, config, ... }: {
       options = {
         file = mkOption {
           type = types.path;
@@ -61,7 +62,14 @@ in {
 
               path = mkOption {
                 type = types.str;
-                default = config.clement.secrets."${credentialName}-${name}".path;
+                default = secrets."${credentialName}-${name}".path;
+                internal = true;
+                readOnly = true;
+              };
+
+              credential = mkOption {
+                type = types.nullOr types.str;
+                default = if config.service == null then null else "/run/credentials/${config.service}.service/${name}";
                 internal = true;
                 readOnly = true;
               };

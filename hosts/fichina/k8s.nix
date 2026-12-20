@@ -18,6 +18,8 @@ let
     keyFile = config.clement.credentials.${name}.secrets.key.credential;
   };
 in {
+  networking.firewall.allowedTCPPorts = [ 80 443 6443 ];
+
   # etcd
 
   clement.etcd = {
@@ -74,7 +76,7 @@ in {
     internalIPs = [ podIPv4CIDR ];
     extraCommands = ''
       iptables -w -A nixos-filter-forward -i ${config.networking.nat.externalInterface} -d ${podIPv4CIDR} -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP
-      ip6tables -w -A nixos-filter-forward -i ${config.networking.nat.externalInterface} -d ${podIPv6CIDR} -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP
+      ip6tables -w -A nixos-filter-forward -i ${config.networking.nat.externalInterface} -d ${podIPv6CIDR} ! -p ipv6-icmp -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP
     '';
   };
 
@@ -151,8 +153,6 @@ in {
   clement.firewall.src."tcp:10250" = [ nodeIPv6 nodeIPv4 ];
 
   # kube-apiserver
-
-  networking.firewall.allowedTCPPorts = [ 6443 ];
 
   clement.credentials.kube-apiserver = {
     file = ./secrets.json;

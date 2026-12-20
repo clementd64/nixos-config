@@ -46,6 +46,12 @@
       options = [ "compress=zstd" "noatime" "subvol=kubelet" ];
     };
 
+  fileSystems."/var/lib/postgresql" =
+    { device = config.fileSystems."/nix".device;
+      fsType = "btrfs";
+      options = [ "compress=zstd" "noatime" "subvol=postgresql" ];
+    };
+
   swapDevices = [ ];
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 }

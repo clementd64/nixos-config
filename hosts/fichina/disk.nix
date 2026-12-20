@@ -14,5 +14,9 @@
       mountpoint = "/var/lib/kubelet";
       mountOptions = [ "compress=zstd" "noatime" ];
     };
+    "/postgresql" = {
+      mountpoint = "/var/lib/postgresql";
+      mountOptions = [ "compress=zstd" "noatime" ];
+    };
   };
 }

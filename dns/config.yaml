@@ -24,6 +24,6 @@ processors:
     class: plugins.SplitDualStack
 
 zones:
-  as212625.net.: { sources: [config], processors: [split-dualstack], targets: [local] }
+  as212625.net.: { sources: [config], processors: [split-dualstack, aname], targets: [local] }
   b.2.0.1.4.6.b.c.0.a.2.ip6.arpa.: { sources: [config, auto-arpa], targets: [local] }
   dubreuil.dev.: { sources: [config], processors: [aname], targets: [local] }

@@ -49,9 +49,6 @@ id:
 matrix:
   type: ANAME
   value: bluemarine.h.as212625.net.
-miniflux:
-  type: ANAME
-  value: bluemarine.h.as212625.net.
 ntfy:
   type: ANAME
   value: bluemarine.h.as212625.net.

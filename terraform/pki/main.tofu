@@ -120,6 +120,11 @@ output "hosts" {
           key        = tls_private_key.kubernetes_service_accounts.private_key_pem
           public_key = tls_private_key.kubernetes_service_accounts.public_key_pem
         }
+      },
+      postgresql = {
+        ca   = tls_self_signed_cert.postgresql_ca.cert_pem
+        cert = tls_locally_signed_cert.postgresql_server.cert_pem
+        key  = tls_private_key.postgresql_server.private_key_pem
       }
     }
   }

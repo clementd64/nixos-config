@@ -2,7 +2,6 @@
 {
   imports = [
     ./apps/codex.nix
-    ./apps/miniflux.nix
     ./apps/ntfy.nix
     ./apps/pocket-id.nix
     ./apps/matrix-rtc.nix
@@ -64,7 +63,6 @@
     };
     postgresql.databases = {
       codex = {};
-      miniflux = {};
       pocketid = {};
       synapse.exclude-table-data = [ "public.e2e_one_time_keys_json" ];
     };

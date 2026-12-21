@@ -4,7 +4,7 @@ let
   kubernetes = callPackage ./kubernetes.nix {};
 in {
   inherit (factorio) factorio factorio-env factorio-headless mapshot;
-  inherit (kubernetes) kube-apiserver kube-controller-manager kube-scheduler kubelet;
+  inherit (kubernetes) kube-apiserver kube-controller-manager kube-proxy kube-scheduler kubelet;
   codex = callPackage ./codex.nix {};
   k3s = callPackage ./k3s.nix {};
   proxy64 = callPackage ./proxy64.nix {};

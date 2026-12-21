@@ -46,6 +46,21 @@ in {
     };
   };
 
+  kube-proxy = fetchStaticBinary {
+    name = "kube-proxy";
+    inherit version;
+    arch = {
+      x86_64-linux = {
+        url = "https://dl.k8s.io/release/v${version}/bin/linux/amd64/kube-proxy";
+        sha256 = "fe2fac298536e4d09af40f3f9af7d874ba152f23afe68ae477cbea9316e443d2";
+      };
+      aarch64-linux = {
+        url = "https://dl.k8s.io/release/v${version}/bin/linux/arm64/kube-proxy";
+        sha256 = "bf8abce75d1f6cc6e7204b7a723591f31021b746deaa95914e40aaf89af8da38";
+      };
+    };
+  };
+
   kubelet = fetchStaticBinary {
     name = "kubelet";
     inherit version;

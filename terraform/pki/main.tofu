@@ -116,6 +116,11 @@ output "hosts" {
           cert = tls_locally_signed_cert.kubernetes["kube-scheduler"].cert_pem
           key  = tls_private_key.kubernetes["kube-scheduler"].private_key_pem
         }
+        kube-proxy = {
+          ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
+          cert = tls_locally_signed_cert.kubernetes["kube-proxy"].cert_pem
+          key  = tls_private_key.kubernetes["kube-proxy"].private_key_pem
+        }
         service-accounts = {
           key        = tls_private_key.kubernetes_service_accounts.private_key_pem
           public_key = tls_private_key.kubernetes_service_accounts.public_key_pem

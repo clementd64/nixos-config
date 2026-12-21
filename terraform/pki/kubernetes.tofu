@@ -34,6 +34,11 @@ locals {
       organization = "system:kube-scheduler"
       allowed_uses = ["client_auth"]
     }
+    kube-proxy = {
+      common_name  = "system:kube-proxy"
+      organization = "system:node-proxier"
+      allowed_uses = ["client_auth"]
+    }
     kube-api-server = {
       common_name  = "kubernetes"
       organization = "Kubernetes"

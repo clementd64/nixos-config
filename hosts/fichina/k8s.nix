@@ -11,6 +11,7 @@ let
       kubelet = "system:node:${config.networking.hostName}";
       kube-controller-manager = "system:kube-controller-manager";
       kube-scheduler = "system:kube-scheduler";
+      kube-proxy = "system:kube-proxy";
     }.${name};
     server = "https://fichina.k8s.as212625.net:6443";
     caFile = config.clement.credentials.${name}.secrets.ca.credential;
@@ -151,6 +152,44 @@ in {
   };
 
   clement.firewall.src."tcp:10250" = [ nodeIPv6 nodeIPv4 ];
+
+  # kube-proxy
+
+  clement.credentials.kube-proxy = {
+    file = ./secrets.json;
+    service = "kube-proxy";
+    secrets = {
+      ca.extract = ''["kubernetes"]["kube-proxy"]["ca"]'';
+      cert.extract = ''["kubernetes"]["kube-proxy"]["cert"]'';
+      key.extract = ''["kubernetes"]["kube-proxy"]["key"]'';
+    };
+  };
+
+  systemd.services.kube-proxy = let
+    kubeconfig = mkKubeconfig "kube-proxy";
+  in {
+    description = "Kubernetes network proxy";
+    path = with pkgs; [ iptables nftables kmod ];
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" "kube-apiserver.service" ];
+    after = [ "network-online.target" "kube-apiserver.service" ];
+
+    serviceConfig = {
+      ExecStart = lib.concatStringsSep " " [
+        "${pkgs.kube-proxy}/bin/kube-proxy"
+        "--kubeconfig=${kubeconfig}"
+        "--proxy-mode=nftables"
+        "--hostname-override=${config.networking.hostName}"
+        "--bind-address=${nodeIPv6}"
+        "--healthz-bind-address=[::1]:10256"
+        "--metrics-bind-address=[::1]:10249"
+        "--detect-local-mode=InterfaceNamePrefix"
+        "--pod-interface-name-prefix=veth"
+      ];
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+  };
 
   # kube-apiserver
 

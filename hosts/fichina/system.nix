@@ -55,6 +55,7 @@
     };
     postgresql.databases = {
       miniflux = {};
+      pocketid = {};
     };
   };
 

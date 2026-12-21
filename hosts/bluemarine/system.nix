@@ -3,7 +3,6 @@
   imports = [
     ./apps/codex.nix
     ./apps/ntfy.nix
-    ./apps/pocket-id.nix
     ./apps/matrix-rtc.nix
     ./apps/synapse.nix
   ];
@@ -63,7 +62,6 @@
     };
     postgresql.databases = {
       codex = {};
-      pocketid = {};
       synapse.exclude-table-data = [ "public.e2e_one_time_keys_json" ];
     };
   };

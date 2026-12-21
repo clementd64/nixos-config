@@ -43,9 +43,6 @@ codex:
 glacier:
   type: AAAA
   value: 2a09:8280:1::cf:75d3:0
-id:
-  type: ANAME
-  value: bluemarine.h.as212625.net.
 matrix:
   type: ANAME
   value: bluemarine.h.as212625.net.

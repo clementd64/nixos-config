@@ -1,7 +1,7 @@
 $ORIGIN as212625.net.
 
 @ 3600 IN SOA ns1.as212625.net. noc.as212625.net. (
-    1797763009 ; Serial
+    1798450156 ; Serial
     3600 ; Refresh
     600 ; Retry
     604800 ; Expire
@@ -16,9 +16,7 @@ $ORIGIN as212625.net.
                                       3600 IN NS       ns2.as212625.net.
                                       3600 IN TXT      "v=spf1 include:mx.ovh.com ~all"
 _dmarc                                3600 IN TXT      "v=DMARC1\; p=none"
-bluemarine.h                          3600 IN A        62.3.50.47
-                                      3600 IN AAAA     2a0c:b641:2b2:0:c01:9ba7:d281:c7b7
-bluemarine.v4.h                       3600 IN A        62.3.50.47
+bluemarine.h                          3600 IN AAAA     2a0c:b641:2b2:0:c01:9ba7:d281:c7b7
 bluemarine.v6.h                       3600 IN AAAA     2a0c:b641:2b2:0:c01:9ba7:d281:c7b7
 db                                    3600 IN AAAA     2a01:4f9:c015:2455::1
 dns                                   3600 IN A        62.3.50.46

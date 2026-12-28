@@ -4,7 +4,7 @@ let
     port = 7880;
     bind_addresses = [ "::1" ];
     rtc = {
-      node_ip = "62.3.50.47,${pkgs.net.ip.bluemarine}";
+      node_ip = pkgs.net.ip.bluemarine;
       use_external_ip = false;
       tcp_port = 7881;
       udp_port = 7881;

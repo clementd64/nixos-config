@@ -18,8 +18,6 @@ _dmarc:
   type: TXT
   value: v=DMARC1\; p=none
 bluemarine.h:
-- type: A
-  value: 62.3.50.47
 - octodns:
     auto_arpa_priority: 1
   type: GENAAAA

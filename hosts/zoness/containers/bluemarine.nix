@@ -9,7 +9,6 @@
       IPv6AcceptRA = false;
     };
     routes = [
-      { Destination = "62.3.50.47/32"; Scope = "link"; }
       { Destination = "${pkgs.net.ip.bluemarine}/128"; GatewayOnLink = true; PreferredSource = pkgs.net.ip.zoness; }
     ];
   };

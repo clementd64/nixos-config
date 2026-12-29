@@ -44,6 +44,8 @@
       ./bird.conf
     ];
     defines.PEPPER_IP = pkgs.net.genLinkLocal "pepper";
+    defines.SERVPERSO_IPV4_PREFSRC = "194.28.98.82";
+    defines.SERVPERSO_IPV6_PREFSRC = "2a0c:b641:2b2::1";
   };
   clement.profile.router.bgp.allowedIp = [
     "2a0c:b640:8::ffff" # Servperso

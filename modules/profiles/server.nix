@@ -7,8 +7,8 @@ with lib;
   config = mkIf config.clement.profile.server.enable {
     # don't start getty on serial consoles
     systemd.services = {
-      "getty@".enable = false;
-      "serial-getty@".enable = false;
+      "getty@".enable = true;
+      "serial-getty@".enable = true;
     };
 
     system.autoUpgrade = {

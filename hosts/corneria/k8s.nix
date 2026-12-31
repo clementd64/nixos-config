@@ -73,7 +73,7 @@ in {
   networking.nat = {
     enable = true;
     enableIPv6 = false;
-    externalInterface = "enp1s0";
+    externalInterface = "enp3s0f0";
     internalIPs = [ podIPv4CIDR ];
     extraCommands = ''
       iptables -w -A nixos-filter-forward -i ${config.networking.nat.externalInterface} -d ${podIPv4CIDR} -m conntrack ! --ctstate ESTABLISHED,RELATED -j DROP

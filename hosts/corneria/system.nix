@@ -59,5 +59,16 @@
     "2a0c:b641:2b0:101:1::/80"
   ];
 
+  clement.restic = {
+    secrets = {
+      file = ./secrets/restic.json;
+      extract = ''["restic"]'';
+    };
+    postgresql.databases = {
+      miniflux = {};
+      pocketid = {};
+    };
+  };
+
   system.stateVersion = "26.11";
 }

@@ -25,7 +25,7 @@ in {
 
   clement.etcd = {
     enable = true;
-    secretsFile = ./secrets.json;
+    secretsFile = ./secrets/kubernetes.json;
     advertiseHost = "corneria.k8s.as212625.net";
     initialCluster = ["corneria=https://[2a0c:b641:2b0:101:fc28:4d9:5855:7fb6]:2380"];
   };
@@ -88,7 +88,7 @@ in {
   # Kubelet
 
   clement.credentials.kubelet = {
-    file = ./secrets.json;
+    file = ./secrets/kubernetes.json;
     service = "kubelet";
     secrets = {
       ca.extract = ''["kubernetes"]["kubelet"]["ca"]'';
@@ -156,7 +156,7 @@ in {
   # kube-proxy
 
   clement.credentials.kube-proxy = {
-    file = ./secrets.json;
+    file = ./secrets/kubernetes.json;
     service = "kube-proxy";
     secrets = {
       ca.extract = ''["kubernetes"]["kube-proxy"]["ca"]'';
@@ -194,7 +194,7 @@ in {
   # kube-apiserver
 
   clement.credentials.kube-apiserver = {
-    file = ./secrets.json;
+    file = ./secrets/kubernetes.json;
     service = "kube-apiserver";
     secrets = {
       "ca.crt".extract = ''["kubernetes"]["kube-api-server"]["ca"]'';
@@ -270,7 +270,7 @@ in {
   # kube-controller-manager
 
   clement.credentials.kube-controller-manager = {
-    file = ./secrets.json;
+    file = ./secrets/kubernetes.json;
     service = "kube-controller-manager";
     secrets = {
       ca.extract = ''["kubernetes"]["kube-controller-manager"]["ca"]'';
@@ -318,7 +318,7 @@ in {
   # kube-scheduler
 
   clement.credentials.kube-scheduler = {
-    file = ./secrets.json;
+    file = ./secrets/kubernetes.json;
     service = "kube-scheduler";
     secrets = {
       ca.extract = ''["kubernetes"]["kube-scheduler"]["ca"]'';

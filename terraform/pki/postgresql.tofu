@@ -68,13 +68,23 @@ resource "tls_locally_signed_cert" "postgresql_server" {
   allowed_uses          = ["digital_signature", "server_auth"]
 }
 
+module "postgresql_secret" {
+  source   = "../modules/sops-file"
+  filename = "${path.module}/../../hosts/corneria/secrets/postgresql.json"
+  content = {
+    ca   = tls_self_signed_cert.postgresql_ca.cert_pem
+    cert = tls_locally_signed_cert.postgresql_server.cert_pem
+    key  = tls_private_key.postgresql_server.private_key_pem
+  }
+}
+
 module "postgresql_ca_secret" {
-  source = "../modules/sops-file"
+  source   = "../modules/sops-file"
   filename = "${path.module}/../../clusters/corneria/manifests/cert-manager/postgresql.enc.yaml"
   content = [
     {
       apiVersion = "cert-manager.io/v1"
-      kind = "ClusterIssuer"
+      kind       = "ClusterIssuer"
       metadata = {
         name = "postgresql"
       }
@@ -88,7 +98,7 @@ module "postgresql_ca_secret" {
       apiVersion = "v1"
       kind       = "Secret"
       metadata = {
-        name      = "postgresql-ca"
+        name = "postgresql-ca"
       }
       type = "kubernetes.io/tls"
       data = {

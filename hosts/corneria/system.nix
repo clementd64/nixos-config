@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 {
   imports = [ ./k8s.nix ];
 
@@ -28,12 +28,12 @@
   };
 
   clement.credentials.postgresql = {
-    file = ./secrets.json;
+    file = ./secrets/postgresql.json;
     service = "postgresql";
     secrets = {
-      "ca".extract = ''["postgresql"]["ca"]'';
-      "cert".extract = ''["postgresql"]["cert"]'';
-      "key".extract = ''["postgresql"]["key"]'';
+      "ca".extract = ''["ca"]'';
+      "cert".extract = ''["cert"]'';
+      "key".extract = ''["key"]'';
     };
   };
 
@@ -48,9 +48,9 @@
     '';
     settings = {
       ssl = true;
-      ssl_ca_file = "/run/credentials/postgresql.service/ca";
-      ssl_cert_file = "/run/credentials/postgresql.service/cert";
-      ssl_key_file = "/run/credentials/postgresql.service/key";
+      ssl_ca_file = config.clement.credentials.postgresql.secrets.ca.credential;
+      ssl_cert_file = config.clement.credentials.postgresql.secrets.cert.credential;
+      ssl_key_file = config.clement.credentials.postgresql.secrets.key.credential;
       ssl_min_protocol_version = "TLSv1.3";
     };
   };

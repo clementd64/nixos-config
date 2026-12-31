@@ -1,0 +1,25 @@
+[entryPoints.http]
+  address = ":80"
+  [entryPoints.http.http.redirections.entryPoint]
+    to = ":443"
+    scheme = "https"
+    priority = 1
+
+[entryPoints.https]
+  address = ":443"
+  asDefault = true
+  [entryPoints.https.http.tls]
+
+[providers.kubernetesIngress]
+  ingressClass = "traefik"
+  [providers.kubernetesIngress.ingressEndpoint]
+    hostname = "corneria.h.as212625.net"
+
+[providers.kubernetesGateway]
+  [providers.kubernetesGateway.statusAddress]
+    hostname = "corneria.h.as212625.net"
+
+[api]
+  dashboard = true
+  disabledashboardad = true
+  insecure = true

@@ -1,0 +1,39 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  type: oci
+  interval: 6h
+  url: oci://quay.io/jetstack/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  serviceAccountName: kustomize-controller
+  interval: 1h
+  chart:
+    spec:
+      chart: cert-manager
+      version: 'v1.22.0'
+      sourceRef:
+        kind: HelmRepository
+        name: cert-manager
+      interval: 6h
+  targetNamespace: cert-manager
+  install:
+    crds: Skip
+  values:
+    crds:
+      enabled: true
+      keep: false

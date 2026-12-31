@@ -1,0 +1,41 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: miniflux
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: https
+    protocol: HTTPS
+    port: 443
+    hostname: miniflux.dubreuil.dev
+    tls:
+      certificateRefs:
+      - kind: Secret
+        name: cert-miniflux.dubreuil.dev
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: miniflux
+spec:
+  parentRefs:
+  - name: miniflux
+  hostnames:
+    - miniflux.dubreuil.dev
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /metrics
+    filters:
+      - type: RequestRedirect
+        requestRedirect:
+          path:
+            type: ReplaceFullPath
+            replaceFullPath: /
+          statusCode: 302
+  - backendRefs:
+    - name: miniflux
+      port: 80

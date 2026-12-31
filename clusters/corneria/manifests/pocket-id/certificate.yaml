@@ -1,0 +1,30 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: pocket-id-database
+spec:
+  secretName: pocket-id-database
+  commonName: pocketid
+  duration: 6h
+  renewBeforePercentage: 50
+  privateKey:
+    rotationPolicy: Always
+  usages:
+    - client auth
+  issuerRef:
+    name: postgresql
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cert-id.dubreuil.dev
+spec:
+  secretName: cert-id.dubreuil.dev
+  dnsNames:
+    - id.dubreuil.dev
+  issuerRef:
+    name: acme-dns01-letsencrypt-prod
+    kind: ClusterIssuer
+    group: cert-manager.io

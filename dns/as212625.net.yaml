@@ -34,7 +34,7 @@ corneria.k8s:
   value: corneria.v6.h.as212625.net.
 db:
   type: ANAME
-  value: fichina.v6.h.as212625.net.
+  value: corneria.v6.h.as212625.net.
 dns:
 - type: A
   value: 62.3.50.46

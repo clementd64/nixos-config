@@ -3,4 +3,6 @@ kind: Kustomization
 resources:
 - cert-manager.yaml
 - coredns.yaml
+- miniflux.yaml
+- pocket-id.yaml
 - traefik.yaml

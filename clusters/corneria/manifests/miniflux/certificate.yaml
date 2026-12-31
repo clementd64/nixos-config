@@ -1,0 +1,30 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: miniflux-database
+spec:
+  secretName: miniflux-database
+  commonName: miniflux
+  duration: 6h
+  renewBeforePercentage: 50
+  privateKey:
+    rotationPolicy: Always
+  usages:
+    - client auth
+  issuerRef:
+    name: postgresql
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cert-miniflux.dubreuil.dev
+spec:
+  secretName: cert-miniflux.dubreuil.dev
+  dnsNames:
+    - miniflux.dubreuil.dev
+  issuerRef:
+    name: acme-dns01-letsencrypt-prod
+    kind: ClusterIssuer
+    group: cert-manager.io

@@ -3,11 +3,11 @@
 with lib; let
   cfg = config.clement.profile.as212625;
   corednsKubeconfig = pkgs.mkKubeconfig {
-    name = "external-coredns";
-    server = "https://fichina.k8s.as212625.net:6443";
-    caFile = config.clement.credentials.coredns-fichina.secrets.ca.credential;
-    certFile = config.clement.credentials.coredns-fichina.secrets.cert.credential;
-    keyFile = config.clement.credentials.coredns-fichina.secrets.key.credential;
+    name = "k8s_gateway";
+    server = "https://corneria.k8s.as212625.net:6443";
+    caFile = config.clement.credentials.k8s_gateway.secrets.ca.credential;
+    certFile = config.clement.credentials.k8s_gateway.secrets.cert.credential;
+    keyFile = config.clement.credentials.k8s_gateway.secrets.key.credential;
   };
 in {
   options.clement.profile.as212625 = {
@@ -90,13 +90,13 @@ in {
       '';
     };
 
-    clement.credentials.coredns-fichina = {
-      file = ./secrets.json;
+    clement.credentials.k8s_gateway = {
+      file = ./coredns.json;
       service = "coredns";
       secrets = {
-        ca.extract = ''["dns"]["fichina"]["ca"]'';
-        cert.extract = ''["dns"]["fichina"]["cert"]'';
-        key.extract = ''["dns"]["fichina"]["key"]'';
+        ca.extract = ''["ca"]'';
+        cert.extract = ''["cert"]'';
+        key.extract = ''["key"]'';
       };
     };
 

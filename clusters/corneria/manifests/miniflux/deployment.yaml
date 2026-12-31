@@ -1,0 +1,91 @@
+---
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: miniflux
+  labels:
+    app.kubernetes.io/name: miniflux
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: miniflux
+  template:
+    metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+      labels:
+        app.kubernetes.io/name: miniflux
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: miniflux
+          image: ghcr.io/miniflux/miniflux:2.3.6
+          env:
+            - name: DATABASE_URL
+              value: "postgres://miniflux@db.as212625.net:5432/miniflux?sslmode=verify-full&sslcert=/etc/miniflux/database/tls.crt&sslkey=/etc/miniflux/database/tls.key&sslrootcert=/etc/miniflux/database/ca.crt"
+            - name: RUN_MIGRATIONS
+              value: "1"
+            - name: BASE_URL
+              value: https://miniflux.dubreuil.dev/
+            - name: LISTEN_ADDR
+              value: ":8080"
+            - name: HTTPS
+              value: "1"
+            - name: TRUSTED_REVERSE_PROXY_NETWORKS
+              value: "172.16.0.1/32,2a01:4f9:c015:2455:1::1/128"
+            - name: LOG_FORMAT
+              value: json
+            - name: METRICS_COLLECTOR
+              value: "1"
+            - name: METRICS_ALLOWED_NETWORKS
+              value: "172.16.0.1/32,2a01:4f9:c015:2455:1::1/128"
+            - name: OAUTH2_PROVIDER
+              value: oidc
+            - name: OAUTH2_CLIENT_ID
+              value: miniflux
+            - name: OAUTH2_REDIRECT_URL
+              value: https://miniflux.dubreuil.dev/oauth2/oidc/callback
+            - name: OAUTH2_OIDC_DISCOVERY_ENDPOINT
+              value: https://id.dubreuil.dev
+            - name: OAUTH2_OIDC_PROVIDER_NAME
+              value: PocketID
+            - name: OAUTH2_USER_CREATION
+              value: "1"
+            - name: DISABLE_LOCAL_AUTH
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: database-certificate
+              mountPath: /etc/miniflux/database
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ ALL ]
+      volumes:
+        - name: database-certificate
+          secret:
+            secretName: miniflux-database
+            defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: miniflux
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  selector:
+    app.kubernetes.io/name: miniflux

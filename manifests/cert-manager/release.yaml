@@ -37,3 +37,6 @@ spec:
     crds:
       enabled: true
       keep: false
+    config:
+      gatewayAPI:
+        enabled: true

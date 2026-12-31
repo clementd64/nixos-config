@@ -1,8 +1,8 @@
 locals {
   etcd_members = {
-    fichina = {
-      dns_names    = ["fichina.k8s.as212625.net"]
-      ip_addresses = ["2a01:4f9:c015:2455::1"]
+    corneria = {
+      dns_names    = ["corneria.k8s.as212625.net"]
+      ip_addresses = ["2a0c:b641:2b0:101:fc28:4d9:5855:7fb6"]
     }
   }
 

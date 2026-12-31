@@ -139,8 +139,8 @@ output "hosts" {
 output "coredns" {
   value = {
     ca   = tls_locally_signed_cert.kubernetes_ca.cert_pem
-    cert = tls_locally_signed_cert.kubernetes["external-coredns"].cert_pem
-    key  = tls_private_key.kubernetes["external-coredns"].private_key_pem
+    cert = tls_locally_signed_cert.kubernetes["k8s_gateway"].cert_pem
+    key  = tls_private_key.kubernetes["k8s_gateway"].private_key_pem
   }
   sensitive = true
 }

@@ -1,13 +1,13 @@
 locals {
   kubernetes_nodes = {
-    fichina = {
-      dns_names    = ["fichina.k8s.as212625.net"]
-      ip_addresses = ["2a01:4f9:c015:2455::1", "37.27.251.152"]
+    corneria = {
+      dns_names    = ["corneria.k8s.as212625.net"]
+      ip_addresses = ["2a0c:b641:2b0:101:fc28:4d9:5855:7fb6", "62.3.50.47"]
     }
   }
 
   # Include every DNS name/IP used to reach the API server.
-  kubernetes_api_dns_names  = ["fichina.k8s.as212625.net"]
+  kubernetes_api_dns_names  = ["corneria.k8s.as212625.net"]
   kubernetes_service_ips    = ["fd87:bc31:ed00:c870::1", "172.17.0.1"]
   kubernetes_cluster_domain = "cluster.local"
 }
@@ -19,8 +19,8 @@ locals {
       organization = "system:masters"
       allowed_uses = ["client_auth"]
     }
-    external-coredns = {
-      common_name  = "external-coredns"
+    k8s_gateway = {
+      common_name  = "k8s_gateway"
       organization = "AS212625"
       allowed_uses = ["client_auth"]
     }

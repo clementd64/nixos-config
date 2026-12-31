@@ -29,6 +29,9 @@ corneria.h:
     auto_arpa_priority: 1
   type: GENAAAA
   value: "2a0c:b641:2b0:101:/corneria"
+corneria.k8s:
+  type: ANAME
+  value: corneria.v6.h.as212625.net.
 db:
   type: ANAME
   value: fichina.v6.h.as212625.net.
